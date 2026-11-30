@@ -26,7 +26,7 @@ Copy `.env.example` to `.env.local` and supply only development/test credentials
 
 ### Stripe payment status webhooks
 
-The browser return route continues to retrieve the Checkout Session from Stripe. A signed webhook at `/api/webhooks/stripe` independently reconciles payment and refund events, so an order is still updated if the customer closes the checkout window before returning. Configure a Stripe endpoint for this URL and subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, and `charge.refunded`. Set its signing secret as `STRIPE_WEBHOOK_SECRET`; for local development, Stripe CLI can forward events with `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
+The browser return route continues to retrieve the Checkout Session from Stripe. A signed webhook at `/api/webhooks/stripe` independently reconciles payment and refund events, so an order is still updated if the customer closes the checkout window before returning. The webhook accepts both Stripe snapshot payloads and thin event notifications. Configure a Stripe endpoint for this URL and subscribe to the Checkout Session completion, async payment, expiry, and refund events in the payload format you choose. Set its signing secret as `STRIPE_WEBHOOK_SECRET`; for local development, Stripe CLI can forward snapshot or thin events to this route.
 
 In development, successful payments wait 10 seconds before reconciliation through either the webhook or browser return route, so the pending order state can be inspected. Production handling has no added delay.
 

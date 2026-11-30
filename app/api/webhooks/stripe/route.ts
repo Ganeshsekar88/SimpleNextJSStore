@@ -16,6 +16,9 @@ const handledEvents = new Set([
   'charge.refunded',
 ]);
 
+const normalizeEventType = (eventType: string) =>
+  eventType.startsWith('v1.') ? eventType.slice(3) : eventType;
+
 export const POST = async (request: NextRequest) => {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
 
@@ -36,37 +39,81 @@ export const POST = async (request: NextRequest) => {
     );
   }
 
-  let event: Stripe.Event;
+  let eventType: string;
+  let relatedObjectId: string | undefined;
+  let snapshotCharge: Stripe.Charge | undefined;
 
   try {
     // Stripe requires the unparsed request body for signature verification.
     const payload = await request.text();
-    event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
+    const parsedPayload = JSON.parse(payload) as { object?: string };
+
+    if (parsedPayload.object === 'v2.core.event') {
+      // Thin notifications contain a related object reference instead of
+      // snapshot data. Verify with Stripe's notification parser, then fetch
+      // the resource through the normal reconciliation path below.
+      const notification = await stripe.parseEventNotificationAsync(
+        payload,
+        signature,
+        webhookSecret
+      );
+      eventType = normalizeEventType(notification.type);
+      if ('related_object' in notification) {
+        relatedObjectId = (
+          notification.related_object as { id?: string } | null | undefined
+        )?.id;
+      }
+    } else {
+      const event = stripe.webhooks.constructEvent(
+        payload,
+        signature,
+        webhookSecret
+      );
+      eventType = normalizeEventType(event.type);
+
+      const relatedObject = event.data.object as
+        | Stripe.Checkout.Session
+        | Stripe.Charge;
+      relatedObjectId = relatedObject.id;
+      if (eventType === 'charge.refunded') {
+        snapshotCharge = relatedObject as Stripe.Charge;
+      }
+    }
   } catch (error) {
-    console.warn('Invalid Stripe webhook signature:', error);
+    console.warn('Stripe webhook verification or parsing failed:', error);
     return Response.json(
       { error: 'Invalid Stripe webhook signature' },
       { status: 400 }
     );
   }
 
-  if (!handledEvents.has(event.type)) {
+  if (!handledEvents.has(eventType)) {
     return Response.json({ received: true });
   }
 
   try {
-    if (event.type === 'charge.refunded') {
-      await markOrderRefunded(event.data.object as Stripe.Charge);
+    if (eventType === 'charge.refunded') {
+      const charge =
+        snapshotCharge ??
+        (relatedObjectId ? await stripe.charges.retrieve(relatedObjectId) : null);
+
+      if (!charge) {
+        throw new Error('Stripe refund notification is missing its charge ID');
+      }
+
+      await markOrderRefunded(charge);
     } else {
-      const session = event.data.object as Stripe.Checkout.Session;
+      if (!relatedObjectId) {
+        throw new Error('Stripe Checkout notification is missing its session ID');
+      }
 
       if (
-        event.type === 'checkout.session.async_payment_failed' ||
-        event.type === 'checkout.session.expired'
+        eventType === 'checkout.session.async_payment_failed' ||
+        eventType === 'checkout.session.expired'
       ) {
-        await markCheckoutSessionFailed(stripe, session.id);
+        await markCheckoutSessionFailed(stripe, relatedObjectId);
       } else {
-        await reconcilePaidCheckoutSession(stripe, session.id);
+        await reconcilePaidCheckoutSession(stripe, relatedObjectId);
       }
     }
 
