@@ -7,6 +7,21 @@ datasource db {
   provider = "postgresql"
 }
 
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum FulfillmentStatus {
+  UNFULFILLED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+}
+
 model Product {
   id          String     @id @default(uuid())
   name        String
@@ -70,38 +85,33 @@ model CartItem {
   updatedAt DateTime @updatedAt
 }
 
-// model Order {
-//   id         String      @id @default(uuid())
-//   clerkId    String
-//   products   Int         @default(0)
-//   orderTotal Int         @default(0)
-//   tax        Int         @default(0)
-//   shipping   Int         @default(0)
-//   email      String
-//   isPaid     Boolean     @default(false)
-//   createdAt  DateTime    @default(now())
-//   updatedAt  DateTime    @updatedAt
-//   orderItems OrderItem[]
-// }
-
-
 model Order {
-  id            String      @id @default(uuid())
-  clerkId       String
-  products      Int         @default(0)
-  orderTotal    Int         @default(0)
-  tax           Int         @default(0)
-  shipping      Int         @default(0)
-  email         String
-  isPaid        Boolean     @default(false)
+  id                String             @id @default(uuid())
+  clerkId           String
+  products          Int                @default(0)
+  orderTotal        Int                @default(0)
+  tax               Int                @default(0)
+  shipping          Int                @default(0)
+  email             String
+  // Kept as a compatibility mirror while existing data and consumers migrate.
+  isPaid              Boolean            @default(false)
+  paymentStatus       PaymentStatus      @default(PENDING)
+  fulfillmentStatus   FulfillmentStatus  @default(UNFULFILLED)
+  trackingNumber      String?
+  processingStartedAt DateTime?
+  shippedAt           DateTime?
+  deliveredAt         DateTime?
 
   // Stripe payment information
-  paymentId     String?
-  paymentMethod String?
+  paymentId         String?
+  paymentMethod     String?
 
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  orderItems    OrderItem[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  orderItems        OrderItem[]
+
+  @@index([clerkId, createdAt])
+  @@index([paymentStatus, createdAt])
 }
 
 model OrderItem {

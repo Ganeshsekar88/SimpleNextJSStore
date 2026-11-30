@@ -56,7 +56,10 @@ export async function reconcilePaidCheckoutSession(
 
   const order = await db.order.findUnique({
     where: { id: orderId },
-    select: { isPaid: true },
+    select: {
+      isPaid: true,
+      paymentStatus: true,
+    },
   });
 
   if (!order) {
@@ -65,11 +68,19 @@ export async function reconcilePaidCheckoutSession(
 
   // Conditional update keeps repeated webhook deliveries and a concurrent
   // browser return from overwriting the payment details of an already paid order.
-  if (!order.isPaid) {
+  if (
+    !order.isPaid ||
+    order.paymentStatus === 'PENDING' ||
+    order.paymentStatus === 'FAILED'
+  ) {
     await db.order.updateMany({
-      where: { id: orderId, isPaid: false },
+      where: {
+        id: orderId,
+        OR: [{ isPaid: false }, { paymentStatus: 'PENDING' }, { paymentStatus: 'FAILED' }],
+      },
       data: {
         isPaid: true,
+        paymentStatus: 'PAID',
         paymentId,
         paymentMethod,
       },
@@ -78,6 +89,51 @@ export async function reconcilePaidCheckoutSession(
 
   // Safe to retry if Stripe redelivers the event after a partial failure.
   await db.cart.deleteMany({ where: { id: cartId } });
+
+  return true;
+}
+
+export async function markCheckoutSessionFailed(
+  stripe: Stripe,
+  sessionId: string
+): Promise<boolean> {
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+  // A late failure or expiry event must never replace a confirmed payment.
+  if (session.payment_status === 'paid') {
+    return false;
+  }
+
+  const orderId = session.metadata?.orderId;
+
+  if (!orderId) {
+    throw new Error('Stripe Checkout Session is missing order metadata');
+  }
+
+  await db.order.updateMany({
+    where: { id: orderId, isPaid: false },
+    data: { paymentStatus: 'FAILED' },
+  });
+
+  return true;
+}
+
+export async function markOrderRefunded(charge: Stripe.Charge): Promise<boolean> {
+  const paymentIntent = charge.payment_intent;
+  const paymentId =
+    typeof paymentIntent === 'string' ? paymentIntent : paymentIntent?.id;
+
+  if (!paymentId) {
+    return false;
+  }
+
+  const paymentStatus =
+    charge.amount_refunded >= charge.amount ? 'REFUNDED' : 'PARTIALLY_REFUNDED';
+
+  await db.order.updateMany({
+    where: { paymentId },
+    data: { paymentStatus, isPaid: true },
+  });
 
   return true;
 }

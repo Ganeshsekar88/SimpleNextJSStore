@@ -1,12 +1,19 @@
 import Stripe from 'stripe';
 import { type NextRequest } from 'next/server';
-import { reconcilePaidCheckoutSession } from '@/lib/stripe-payment';
+import {
+  markCheckoutSessionFailed,
+  markOrderRefunded,
+  reconcilePaidCheckoutSession,
+} from '@/lib/stripe-payment';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
-const handledCheckoutEvents = new Set([
+const handledEvents = new Set([
   'checkout.session.completed',
   'checkout.session.async_payment_succeeded',
+  'checkout.session.async_payment_failed',
+  'checkout.session.expired',
+  'charge.refunded',
 ]);
 
 export const POST = async (request: NextRequest) => {
@@ -43,14 +50,26 @@ export const POST = async (request: NextRequest) => {
     );
   }
 
-  if (!handledCheckoutEvents.has(event.type)) {
+  if (!handledEvents.has(event.type)) {
     return Response.json({ received: true });
   }
 
-  const session = event.data.object as Stripe.Checkout.Session;
-
   try {
-    await reconcilePaidCheckoutSession(stripe, session.id);
+    if (event.type === 'charge.refunded') {
+      await markOrderRefunded(event.data.object as Stripe.Charge);
+    } else {
+      const session = event.data.object as Stripe.Checkout.Session;
+
+      if (
+        event.type === 'checkout.session.async_payment_failed' ||
+        event.type === 'checkout.session.expired'
+      ) {
+        await markCheckoutSessionFailed(stripe, session.id);
+      } else {
+        await reconcilePaidCheckoutSession(stripe, session.id);
+      }
+    }
+
     return Response.json({ received: true });
   } catch (error) {
     // A non-2xx response asks Stripe to retry delivery after transient failures.

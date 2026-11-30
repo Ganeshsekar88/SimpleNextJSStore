@@ -7,10 +7,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import Link from 'next/link';
 
 import { Card } from '@/components/ui/card';
 import PaginationControls from '@/components/admin/PaginationControls';
 import OrderProducts from '@/components/orders/OrderProducts';
+import OrderTrackingDialog from '@/components/orders/OrderTrackingDialog';
 import { fetchUserOrdersPage } from '@/utils/actions';
 import { ORDERS_PAGE_SIZE } from '@/utils/pagination';
 import { formatCurrency, formatDate } from '@/utils/format';
@@ -25,7 +27,6 @@ async function OrdersPage({
   const pageValue = Array.isArray(page) ? page[0] : page;
   const requestedPage = Number.parseInt(pageValue ?? '1', 10);
   const data = await fetchUserOrdersPage(requestedPage);
-  console.log('OrdersPage data:', data);
   const { orders, totalItems, currentPage, totalPages } = data;
   if (requestedPage !== currentPage) {
     redirect(currentPage === 1 ? '/orders' : `/orders?page=${currentPage}`);
@@ -42,7 +43,7 @@ async function OrdersPage({
             Your Orders
           </h1>
           <p className='max-w-xl text-sm text-muted-foreground sm:text-base'>
-            Review your past purchases and order totals.
+            Track payment and delivery progress for every order.
           </p>
         </div>
         <div className='flex w-fit items-center gap-3 rounded-xl border bg-background/80 px-4 py-3 shadow-sm'>
@@ -59,7 +60,7 @@ async function OrdersPage({
         <div className='flex flex-col gap-1 border-b bg-muted/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6'>
           <div>
             <h2 className='font-semibold tracking-tight'>Order history</h2>
-            <p className='text-sm text-muted-foreground'>Your completed purchases</p>
+            <p className='text-sm text-muted-foreground'>Payment and fulfillment status for your orders</p>
           </div>
           <span className='text-sm tabular-nums text-muted-foreground'>
             {totalItems} {totalItems === 1 ? 'record' : 'records'}
@@ -72,7 +73,6 @@ async function OrdersPage({
               No orders yet. Your purchases will appear here.
             </p>
           ) : (
-            // orders.map(({ id, products, orderItems, orderTotal, tax, shipping, createdAt }) => (
             orders.map(({
               id,
               products,
@@ -82,7 +82,14 @@ async function OrdersPage({
               shipping,
               createdAt,
               paymentId,
-              paymentMethod
+              paymentMethod,
+              isPaid,
+              paymentStatus,
+              fulfillmentStatus,
+              trackingNumber,
+              processingStartedAt,
+              shippedAt,
+              deliveredAt,
             }) => (
               <article key={id} className='min-w-0 space-y-4 p-4 sm:p-5'>
                 <div className='flex items-start justify-between gap-4'>
@@ -133,12 +140,29 @@ async function OrdersPage({
                   </div>
 
                 </div>
+                <OrderTrackingDialog
+                  orderId={id}
+                  isPaid={isPaid}
+                  paymentStatus={paymentStatus}
+                  fulfillmentStatus={fulfillmentStatus}
+                  trackingNumber={trackingNumber}
+                  createdAt={createdAt}
+                  processingStartedAt={processingStartedAt}
+                  shippedAt={shippedAt}
+                  deliveredAt={deliveredAt}
+                />
                 <div className='flex items-center justify-between gap-3 border-t pt-3 text-sm'>
                   <p className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>Date</p>
                   <time className='text-right text-muted-foreground' dateTime={createdAt.toISOString()}>
                     {formatDate(createdAt)}
                   </time>
                 </div>
+                <Link
+                  href={`/orders/${id}`}
+                  className='inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline'
+                >
+                  View order details
+                </Link>
 
               </article>
             ))
@@ -146,9 +170,9 @@ async function OrdersPage({
         </div>
 
         <div className='hidden max-w-full overflow-x-auto md:block'>
-          <Table className='min-w-[1100px]'>
+          <Table className='min-w-[1250px]'>
             <TableCaption className='sr-only'>
-              Your past orders, including products and quantities, totals, tax, shipping, and date.
+              Your orders, including payment and fulfillment status, products, totals, and date.
             </TableCaption>
             <TableHeader>
               <TableRow className='border-b bg-muted/50 hover:bg-muted/50'>
@@ -163,6 +187,9 @@ async function OrdersPage({
                 </TableHead>
                 <TableHead className='h-12 text-right text-xs font-semibold uppercase tracking-wider'>
                   Shipping
+                </TableHead>
+                <TableHead className='h-12 text-left text-xs font-semibold uppercase tracking-wider'>
+                  Order Status
                 </TableHead>
                 <TableHead className='h-12 text-center text-xs font-semibold uppercase tracking-wider'>
                   Payment Method
@@ -180,7 +207,7 @@ async function OrdersPage({
               {orders.length === 0 ? (
                 <TableRow className='hover:bg-transparent'>
                   <TableCell
-                    colSpan={7}
+                    colSpan={8}
                     className='h-32 text-center text-muted-foreground'
                   >
                     No orders yet. Your purchases will appear here.
@@ -198,6 +225,13 @@ async function OrdersPage({
                     createdAt,
                     paymentId,
                     paymentMethod,
+                    isPaid,
+                    paymentStatus,
+                    fulfillmentStatus,
+                    trackingNumber,
+                    processingStartedAt,
+                    shippedAt,
+                    deliveredAt,
                   } = order;
 
                   return (
@@ -207,6 +241,12 @@ async function OrdersPage({
                     >
                       <TableCell className='min-w-[150px] max-w-[300px] px-3 py-4 align-top'>
                         <OrderProducts items={orderItems} legacyCount={products} />
+                        <Link
+                          href={`/orders/${id}`}
+                          className='mt-2 inline-flex text-xs font-medium text-primary underline-offset-4 hover:underline'
+                        >
+                          View details
+                        </Link>
                       </TableCell>
                       <TableCell className='text-right font-semibold tabular-nums'>
                         {formatCurrency(orderTotal)}
@@ -216,6 +256,19 @@ async function OrdersPage({
                       </TableCell>
                       <TableCell className='text-right tabular-nums text-muted-foreground'>
                         {formatCurrency(shipping)}
+                      </TableCell>
+                      <TableCell className='min-w-[145px]'>
+                        <OrderTrackingDialog
+                          orderId={id}
+                          isPaid={isPaid}
+                          paymentStatus={paymentStatus}
+                          fulfillmentStatus={fulfillmentStatus}
+                          trackingNumber={trackingNumber}
+                          createdAt={createdAt}
+                          processingStartedAt={processingStartedAt}
+                          shippedAt={shippedAt}
+                          deliveredAt={deliveredAt}
+                        />
                       </TableCell>
                       <TableCell className='text-center'>
                         <span className='inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium capitalize text-primary'>

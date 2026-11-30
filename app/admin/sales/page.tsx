@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/table';
 import { Card } from '@/components/ui/card';
 import OrderProducts from '@/components/orders/OrderProducts';
+import AdminOrderTrackingDialog from '@/components/admin/AdminOrderTrackingDialog';
 import PaginationControls from '@/components/admin/PaginationControls';
 import { fetchAdminOrdersPage } from '@/utils/actions';
 import { ADMIN_PAGE_SIZE } from '@/utils/admin-pagination';
@@ -34,13 +35,13 @@ async function SalesPage({
       <header className='flex flex-col gap-6 rounded-2xl border bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-sm sm:flex-row sm:items-end sm:justify-between sm:p-8'>
         <div className='space-y-2'>
           <p className='text-sm font-semibold uppercase tracking-[0.18em] text-primary'>
-            Store performance
+            Store operations
           </p>
           <h1 className='break-words text-2xl font-semibold tracking-tight sm:text-3xl lg:text-4xl'>
-            Sales Overview
+            Order Management
           </h1>
           <p className='max-w-xl text-sm text-muted-foreground sm:text-base'>
-            Review customer orders and their payment breakdowns.
+            Review payment status and update fulfillment for customer orders.
           </p>
         </div>
         <div className='flex w-fit items-center gap-3 rounded-xl border bg-background/80 px-4 py-3 shadow-sm'>
@@ -48,7 +49,7 @@ async function SalesPage({
             {totalItems}
           </span>
           <span className='text-sm font-medium text-muted-foreground'>
-            {totalItems === 1 ? 'order recorded' : 'orders recorded'}
+            {totalItems === 1 ? 'order' : 'orders'}
           </span>
         </div>
       </header>
@@ -56,8 +57,8 @@ async function SalesPage({
       <Card className='min-w-0 overflow-hidden rounded-2xl shadow-sm'>
         <div className='flex flex-col gap-1 border-b bg-muted/30 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6'>
           <div>
-            <h2 className='font-semibold tracking-tight'>Recent sales</h2>
-            <p className='text-sm text-muted-foreground'>Order totals and fulfillment costs</p>
+            <h2 className='font-semibold tracking-tight'>Customer orders</h2>
+            <p className='text-sm text-muted-foreground'>Payment progress, totals, and shipment updates</p>
           </div>
           <span className='text-sm tabular-nums text-muted-foreground'>
             {totalItems} {totalItems === 1 ? 'record' : 'records'}
@@ -67,7 +68,7 @@ async function SalesPage({
         <div className='divide-y md:hidden'>
           {orders.length === 0 ? (
             <p className='px-5 py-10 text-center text-sm text-muted-foreground'>
-              No sales yet. Completed orders will appear here.
+              No orders yet. Customer checkouts will appear here.
             </p>
           ) : (
             orders.map(({
@@ -80,7 +81,14 @@ async function SalesPage({
               createdAt,
               email,
               paymentId,
-              paymentMethod
+              paymentMethod,
+              isPaid,
+              paymentStatus,
+              fulfillmentStatus,
+              trackingNumber,
+              processingStartedAt,
+              shippedAt,
+              deliveredAt,
             }) => (
               <article key={id} className='min-w-0 space-y-4 p-4 sm:p-5'>
                 <div className='min-w-0'>
@@ -156,6 +164,18 @@ async function SalesPage({
                   </div>
 
                 </div>
+                <AdminOrderTrackingDialog
+                  orderId={id}
+                  customerEmail={email}
+                  isPaid={isPaid}
+                  paymentStatus={paymentStatus}
+                  fulfillmentStatus={fulfillmentStatus}
+                  trackingNumber={trackingNumber}
+                  createdAt={createdAt}
+                  processingStartedAt={processingStartedAt}
+                  shippedAt={shippedAt}
+                  deliveredAt={deliveredAt}
+                />
                 <div className='flex items-center justify-between gap-3 border-t pt-3 text-sm'>
                   <p className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>Date</p>
                   <time className='text-right text-muted-foreground' dateTime={createdAt.toISOString()}>
@@ -168,9 +188,9 @@ async function SalesPage({
         </div>
 
         <div className='hidden max-w-full overflow-x-auto md:block'>
-          <Table className='min-w-[1250px]'>
+          <Table className='min-w-[1500px]'>
             <TableCaption className='sr-only'>
-              Customer orders with products and quantities, order total, tax, shipping, and date.
+              Customer orders with payment and fulfillment statuses, products, totals, and dates.
             </TableCaption>
             <TableHeader>
               <TableRow className='border-b bg-muted/50 hover:bg-muted/50'>
@@ -192,6 +212,9 @@ async function SalesPage({
                 <TableHead className='h-12 text-center text-xs font-semibold uppercase tracking-wider'>
                   Payment Method
                 </TableHead>
+                <TableHead className='h-12 text-left text-xs font-semibold uppercase tracking-wider'>
+                  Order Status
+                </TableHead>
 
                 <TableHead className='h-12 px-5 text-right text-xs font-semibold uppercase tracking-wider'>
                   Payment ID
@@ -205,10 +228,10 @@ async function SalesPage({
               {orders.length === 0 ? (
                 <TableRow className='hover:bg-transparent'>
                   <TableCell
-                    colSpan={8}
+                    colSpan={9}
                     className='h-32 text-center text-muted-foreground'
                   >
-                    No sales yet. Completed orders will appear here.
+                    No orders yet. Customer checkouts will appear here.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -224,6 +247,13 @@ async function SalesPage({
                     email,
                     paymentId,
                     paymentMethod,
+                    isPaid,
+                    paymentStatus,
+                    fulfillmentStatus,
+                    trackingNumber,
+                    processingStartedAt,
+                    shippedAt,
+                    deliveredAt,
                   } = order;
 
                   return (
@@ -252,6 +282,20 @@ async function SalesPage({
                         <span className='inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium capitalize text-primary'>
                           {paymentMethod ?? 'N/A'}
                         </span>
+                      </TableCell>
+                      <TableCell className='min-w-[180px]'>
+                        <AdminOrderTrackingDialog
+                          orderId={id}
+                          customerEmail={email}
+                          isPaid={isPaid}
+                          paymentStatus={paymentStatus}
+                          fulfillmentStatus={fulfillmentStatus}
+                          trackingNumber={trackingNumber}
+                          createdAt={createdAt}
+                          processingStartedAt={processingStartedAt}
+                          shippedAt={shippedAt}
+                          deliveredAt={deliveredAt}
+                        />
                       </TableCell>
 
                       <TableCell className='max-w-[350px] px-5 text-right'>

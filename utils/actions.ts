@@ -15,6 +15,8 @@ import {
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { connection } from 'next/server';
 import { unauthorized } from 'next/navigation';
+import { resolvePaymentStatus } from '@/utils/order-status';
+import { randomBytes } from 'node:crypto';
 
 
 const renderError = (error: unknown): { message: string } => {
@@ -883,12 +885,6 @@ export const createOrderAction = async (prevState: any, formData: FormData) => {
       errorOnFailure: true,
     });
     cartId = cart.id;
-    await db.order.deleteMany({
-      where: {
-        clerkId: user.id,
-        isPaid: false,
-      },
-    });
 
     const order = await db.order.create({
       data: {
@@ -898,6 +894,9 @@ export const createOrderAction = async (prevState: any, formData: FormData) => {
         tax: cart.tax,
         shipping: cart.shipping,
         email: user.emailAddresses[0].emailAddress,
+        isPaid: false,
+        paymentStatus: 'PENDING',
+        fulfillmentStatus: 'UNFULFILLED',
         orderItems: {
           create: cart.cartItems.map((item) => ({
             productName: item.product.name,
@@ -914,13 +913,114 @@ export const createOrderAction = async (prevState: any, formData: FormData) => {
   redirect(`/checkout?orderId=${orderId}&cartId=${cartId}`);
 };
 
+export const updateOrderFulfillmentAction = async (
+  _prevState: { message: string },
+  formData: FormData
+): Promise<{ message: string }> => {
+  await getAdminUser();
+
+  const orderId = String(formData.get('orderId') ?? '').trim();
+  const requestedStatus = String(formData.get('fulfillmentStatus') ?? '');
+
+  if (!orderId) {
+    return { message: 'Order ID is missing.' };
+  }
+
+  if (!['PROCESSING', 'SHIPPED', 'DELIVERED'].includes(requestedStatus)) {
+    return { message: 'Choose a valid fulfillment status.' };
+  }
+
+  const order = await db.order.findUnique({
+    where: { id: orderId },
+    select: {
+      isPaid: true,
+      paymentStatus: true,
+      fulfillmentStatus: true,
+      trackingNumber: true,
+      processingStartedAt: true,
+    },
+  });
+
+  if (!order) {
+    return { message: 'Order was not found.' };
+  }
+
+  const paymentStatus = resolvePaymentStatus(order.paymentStatus, order.isPaid);
+  if (!['PAID', 'PARTIALLY_REFUNDED'].includes(paymentStatus)) {
+    return { message: 'Fulfillment can only be updated after payment.' };
+  }
+
+  const validTransition =
+    (requestedStatus === 'PROCESSING' &&
+      (order.fulfillmentStatus === 'UNFULFILLED' ||
+        (order.fulfillmentStatus === 'PROCESSING' && !order.trackingNumber))) ||
+    (requestedStatus === 'SHIPPED' &&
+      order.fulfillmentStatus === 'PROCESSING' && !!order.trackingNumber) ||
+    (requestedStatus === 'DELIVERED' &&
+      order.fulfillmentStatus === 'SHIPPED');
+
+  if (!validTransition) {
+    return { message: 'This order has already moved to a different fulfillment state.' };
+  }
+
+  const now = new Date();
+  const shipmentReference =
+    order.trackingNumber ??
+    `NS-${now.getUTCFullYear()}-${randomBytes(4).toString('hex').toUpperCase()}`;
+  const updateData =
+    requestedStatus === 'PROCESSING'
+      ? {
+          fulfillmentStatus: 'PROCESSING' as const,
+          trackingNumber: shipmentReference,
+          processingStartedAt: order.processingStartedAt ?? now,
+        }
+      : requestedStatus === 'SHIPPED'
+        ? {
+            fulfillmentStatus: 'SHIPPED' as const,
+            shippedAt: now,
+          }
+        : {
+            fulfillmentStatus: 'DELIVERED' as const,
+            deliveredAt: now,
+          };
+
+  try {
+    const result = await db.order.updateMany({
+      where: {
+        id: orderId,
+        fulfillmentStatus: order.fulfillmentStatus,
+        trackingNumber: order.trackingNumber,
+      },
+      data: updateData,
+    });
+
+    if (result.count === 0) {
+      return { message: 'The order changed. Refresh the page and try again.' };
+    }
+
+    revalidatePath('/admin/sales');
+    revalidatePath('/orders');
+    revalidatePath('/orders/[id]', 'page');
+
+    return {
+      message:
+        requestedStatus === 'SHIPPED'
+          ? 'Order marked shipped.'
+          : requestedStatus === 'DELIVERED'
+            ? 'Order marked delivered.'
+            : `Order moved to processing. Shipment reference: ${shipmentReference}`,
+    };
+  } catch (error) {
+    return renderError(error);
+  }
+};
+
 
 export const fetchUserOrders = async () => {
   const user = await getAuthUser();
   const orders = await db.order.findMany({
     where: {
       clerkId: user.id,
-      isPaid: true,
     },
     include: {
       orderItems: {
@@ -938,7 +1038,6 @@ export const fetchUserOrdersPage = async (page: number) => {
   const user = await getAuthUser();
   const where = {
     clerkId: user.id,
-    isPaid: true,
   };
   const totalItems = await db.order.count({ where });
   const totalPages = Math.max(1, Math.ceil(totalItems / ORDERS_PAGE_SIZE));
@@ -959,12 +1058,9 @@ export const fetchUserOrdersPage = async (page: number) => {
 };
 
 export const fetchAdminOrders = async () => {
-  const user = await getAdminUser();
+  await getAdminUser();
 
   const orders = await db.order.findMany({
-    where: {
-      isPaid: true,
-    },
     include: {
       orderItems: {
         select: { id: true, productName: true, quantity: true },
@@ -979,12 +1075,10 @@ export const fetchAdminOrders = async () => {
 
 export const fetchAdminOrdersPage = async (page: number) => {
   await getAdminUser();
-  const where = { isPaid: true };
-  const totalItems = await db.order.count({ where });
+  const totalItems = await db.order.count();
   const totalPages = Math.max(1, Math.ceil(totalItems / ADMIN_PAGE_SIZE));
   const currentPage = Math.min(normalizeAdminPage(page), totalPages);
   const orders = await db.order.findMany({
-    where,
     include: {
       orderItems: {
         select: { id: true, productName: true, quantity: true },
@@ -998,4 +1092,20 @@ export const fetchAdminOrdersPage = async (page: number) => {
   });
 
   return { orders, totalItems, currentPage, totalPages };
+};
+
+export const fetchUserOrderDetails = async (orderId: string) => {
+  const user = await getAuthUser();
+
+  return db.order.findFirst({
+    where: {
+      id: orderId,
+      clerkId: user.id,
+    },
+    include: {
+      orderItems: {
+        orderBy: { createdAt: 'asc' },
+      },
+    },
+  });
 };

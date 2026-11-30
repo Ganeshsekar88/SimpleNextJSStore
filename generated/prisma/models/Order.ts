@@ -49,6 +49,12 @@ export type OrderMinAggregateOutputType = {
   shipping: number | null
   email: string | null
   isPaid: boolean | null
+  paymentStatus: $Enums.PaymentStatus | null
+  fulfillmentStatus: $Enums.FulfillmentStatus | null
+  trackingNumber: string | null
+  processingStartedAt: Date | null
+  shippedAt: Date | null
+  deliveredAt: Date | null
   paymentId: string | null
   paymentMethod: string | null
   createdAt: Date | null
@@ -64,6 +70,12 @@ export type OrderMaxAggregateOutputType = {
   shipping: number | null
   email: string | null
   isPaid: boolean | null
+  paymentStatus: $Enums.PaymentStatus | null
+  fulfillmentStatus: $Enums.FulfillmentStatus | null
+  trackingNumber: string | null
+  processingStartedAt: Date | null
+  shippedAt: Date | null
+  deliveredAt: Date | null
   paymentId: string | null
   paymentMethod: string | null
   createdAt: Date | null
@@ -79,6 +91,12 @@ export type OrderCountAggregateOutputType = {
   shipping: number
   email: number
   isPaid: number
+  paymentStatus: number
+  fulfillmentStatus: number
+  trackingNumber: number
+  processingStartedAt: number
+  shippedAt: number
+  deliveredAt: number
   paymentId: number
   paymentMethod: number
   createdAt: number
@@ -110,6 +128,12 @@ export type OrderMinAggregateInputType = {
   shipping?: true
   email?: true
   isPaid?: true
+  paymentStatus?: true
+  fulfillmentStatus?: true
+  trackingNumber?: true
+  processingStartedAt?: true
+  shippedAt?: true
+  deliveredAt?: true
   paymentId?: true
   paymentMethod?: true
   createdAt?: true
@@ -125,6 +149,12 @@ export type OrderMaxAggregateInputType = {
   shipping?: true
   email?: true
   isPaid?: true
+  paymentStatus?: true
+  fulfillmentStatus?: true
+  trackingNumber?: true
+  processingStartedAt?: true
+  shippedAt?: true
+  deliveredAt?: true
   paymentId?: true
   paymentMethod?: true
   createdAt?: true
@@ -140,6 +170,12 @@ export type OrderCountAggregateInputType = {
   shipping?: true
   email?: true
   isPaid?: true
+  paymentStatus?: true
+  fulfillmentStatus?: true
+  trackingNumber?: true
+  processingStartedAt?: true
+  shippedAt?: true
+  deliveredAt?: true
   paymentId?: true
   paymentMethod?: true
   createdAt?: true
@@ -242,6 +278,12 @@ export type OrderGroupByOutputType = {
   shipping: number
   email: string
   isPaid: boolean
+  paymentStatus: $Enums.PaymentStatus
+  fulfillmentStatus: $Enums.FulfillmentStatus
+  trackingNumber: string | null
+  processingStartedAt: Date | null
+  shippedAt: Date | null
+  deliveredAt: Date | null
   paymentId: string | null
   paymentMethod: string | null
   createdAt: Date
@@ -280,6 +322,12 @@ export type OrderWhereInput = {
   shipping?: Prisma.IntFilter<"Order"> | number
   email?: Prisma.StringFilter<"Order"> | string
   isPaid?: Prisma.BoolFilter<"Order"> | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusFilter<"Order"> | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusFilter<"Order"> | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.StringNullableFilter<"Order"> | string | null
+  processingStartedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  shippedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   paymentId?: Prisma.StringNullableFilter<"Order"> | string | null
   paymentMethod?: Prisma.StringNullableFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -296,6 +344,12 @@ export type OrderOrderByWithRelationInput = {
   shipping?: Prisma.SortOrder
   email?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  fulfillmentStatus?: Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentId?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -315,6 +369,12 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   shipping?: Prisma.IntFilter<"Order"> | number
   email?: Prisma.StringFilter<"Order"> | string
   isPaid?: Prisma.BoolFilter<"Order"> | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusFilter<"Order"> | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusFilter<"Order"> | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.StringNullableFilter<"Order"> | string | null
+  processingStartedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  shippedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  deliveredAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   paymentId?: Prisma.StringNullableFilter<"Order"> | string | null
   paymentMethod?: Prisma.StringNullableFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
@@ -331,6 +391,12 @@ export type OrderOrderByWithAggregationInput = {
   shipping?: Prisma.SortOrder
   email?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  fulfillmentStatus?: Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentId?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -354,6 +420,12 @@ export type OrderScalarWhereWithAggregatesInput = {
   shipping?: Prisma.IntWithAggregatesFilter<"Order"> | number
   email?: Prisma.StringWithAggregatesFilter<"Order"> | string
   isPaid?: Prisma.BoolWithAggregatesFilter<"Order"> | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Order"> | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusWithAggregatesFilter<"Order"> | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  processingStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  shippedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  deliveredAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   paymentId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   paymentMethod?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
@@ -369,6 +441,12 @@ export type OrderCreateInput = {
   shipping?: number
   email: string
   isPaid?: boolean
+  paymentStatus?: $Enums.PaymentStatus
+  fulfillmentStatus?: $Enums.FulfillmentStatus
+  trackingNumber?: string | null
+  processingStartedAt?: Date | string | null
+  shippedAt?: Date | string | null
+  deliveredAt?: Date | string | null
   paymentId?: string | null
   paymentMethod?: string | null
   createdAt?: Date | string
@@ -385,6 +463,12 @@ export type OrderUncheckedCreateInput = {
   shipping?: number
   email: string
   isPaid?: boolean
+  paymentStatus?: $Enums.PaymentStatus
+  fulfillmentStatus?: $Enums.FulfillmentStatus
+  trackingNumber?: string | null
+  processingStartedAt?: Date | string | null
+  shippedAt?: Date | string | null
+  deliveredAt?: Date | string | null
   paymentId?: string | null
   paymentMethod?: string | null
   createdAt?: Date | string
@@ -401,6 +485,12 @@ export type OrderUpdateInput = {
   shipping?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -417,6 +507,12 @@ export type OrderUncheckedUpdateInput = {
   shipping?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -433,6 +529,12 @@ export type OrderCreateManyInput = {
   shipping?: number
   email: string
   isPaid?: boolean
+  paymentStatus?: $Enums.PaymentStatus
+  fulfillmentStatus?: $Enums.FulfillmentStatus
+  trackingNumber?: string | null
+  processingStartedAt?: Date | string | null
+  shippedAt?: Date | string | null
+  deliveredAt?: Date | string | null
   paymentId?: string | null
   paymentMethod?: string | null
   createdAt?: Date | string
@@ -448,6 +550,12 @@ export type OrderUpdateManyMutationInput = {
   shipping?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -463,6 +571,12 @@ export type OrderUncheckedUpdateManyInput = {
   shipping?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -478,6 +592,12 @@ export type OrderCountOrderByAggregateInput = {
   shipping?: Prisma.SortOrder
   email?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  fulfillmentStatus?: Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrder
+  processingStartedAt?: Prisma.SortOrder
+  shippedAt?: Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrder
   paymentId?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -500,6 +620,12 @@ export type OrderMaxOrderByAggregateInput = {
   shipping?: Prisma.SortOrder
   email?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  fulfillmentStatus?: Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrder
+  processingStartedAt?: Prisma.SortOrder
+  shippedAt?: Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrder
   paymentId?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -515,6 +641,12 @@ export type OrderMinOrderByAggregateInput = {
   shipping?: Prisma.SortOrder
   email?: Prisma.SortOrder
   isPaid?: Prisma.SortOrder
+  paymentStatus?: Prisma.SortOrder
+  fulfillmentStatus?: Prisma.SortOrder
+  trackingNumber?: Prisma.SortOrder
+  processingStartedAt?: Prisma.SortOrder
+  shippedAt?: Prisma.SortOrder
+  deliveredAt?: Prisma.SortOrder
   paymentId?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -533,8 +665,20 @@ export type OrderScalarRelationFilter = {
   isNot?: Prisma.OrderWhereInput
 }
 
+export type EnumPaymentStatusFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentStatus
+}
+
+export type EnumFulfillmentStatusFieldUpdateOperationsInput = {
+  set?: $Enums.FulfillmentStatus
+}
+
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type OrderCreateNestedOneWithoutOrderItemsInput = {
@@ -560,6 +704,12 @@ export type OrderCreateWithoutOrderItemsInput = {
   shipping?: number
   email: string
   isPaid?: boolean
+  paymentStatus?: $Enums.PaymentStatus
+  fulfillmentStatus?: $Enums.FulfillmentStatus
+  trackingNumber?: string | null
+  processingStartedAt?: Date | string | null
+  shippedAt?: Date | string | null
+  deliveredAt?: Date | string | null
   paymentId?: string | null
   paymentMethod?: string | null
   createdAt?: Date | string
@@ -575,6 +725,12 @@ export type OrderUncheckedCreateWithoutOrderItemsInput = {
   shipping?: number
   email: string
   isPaid?: boolean
+  paymentStatus?: $Enums.PaymentStatus
+  fulfillmentStatus?: $Enums.FulfillmentStatus
+  trackingNumber?: string | null
+  processingStartedAt?: Date | string | null
+  shippedAt?: Date | string | null
+  deliveredAt?: Date | string | null
   paymentId?: string | null
   paymentMethod?: string | null
   createdAt?: Date | string
@@ -606,6 +762,12 @@ export type OrderUpdateWithoutOrderItemsInput = {
   shipping?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -621,6 +783,12 @@ export type OrderUncheckedUpdateWithoutOrderItemsInput = {
   shipping?: Prisma.IntFieldUpdateOperationsInput | number
   email?: Prisma.StringFieldUpdateOperationsInput | string
   isPaid?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  fulfillmentStatus?: Prisma.EnumFulfillmentStatusFieldUpdateOperationsInput | $Enums.FulfillmentStatus
+  trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deliveredAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   paymentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -667,6 +835,12 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   shipping?: boolean
   email?: boolean
   isPaid?: boolean
+  paymentStatus?: boolean
+  fulfillmentStatus?: boolean
+  trackingNumber?: boolean
+  processingStartedAt?: boolean
+  shippedAt?: boolean
+  deliveredAt?: boolean
   paymentId?: boolean
   paymentMethod?: boolean
   createdAt?: boolean
@@ -684,6 +858,12 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   shipping?: boolean
   email?: boolean
   isPaid?: boolean
+  paymentStatus?: boolean
+  fulfillmentStatus?: boolean
+  trackingNumber?: boolean
+  processingStartedAt?: boolean
+  shippedAt?: boolean
+  deliveredAt?: boolean
   paymentId?: boolean
   paymentMethod?: boolean
   createdAt?: boolean
@@ -699,6 +879,12 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   shipping?: boolean
   email?: boolean
   isPaid?: boolean
+  paymentStatus?: boolean
+  fulfillmentStatus?: boolean
+  trackingNumber?: boolean
+  processingStartedAt?: boolean
+  shippedAt?: boolean
+  deliveredAt?: boolean
   paymentId?: boolean
   paymentMethod?: boolean
   createdAt?: boolean
@@ -714,13 +900,19 @@ export type OrderSelectScalar = {
   shipping?: boolean
   email?: boolean
   isPaid?: boolean
+  paymentStatus?: boolean
+  fulfillmentStatus?: boolean
+  trackingNumber?: boolean
+  processingStartedAt?: boolean
+  shippedAt?: boolean
+  deliveredAt?: boolean
   paymentId?: boolean
   paymentMethod?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "products" | "orderTotal" | "tax" | "shipping" | "email" | "isPaid" | "paymentId" | "paymentMethod" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "products" | "orderTotal" | "tax" | "shipping" | "email" | "isPaid" | "paymentStatus" | "fulfillmentStatus" | "trackingNumber" | "processingStartedAt" | "shippedAt" | "deliveredAt" | "paymentId" | "paymentMethod" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orderItems?: boolean | Prisma.Order$orderItemsArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
@@ -742,6 +934,12 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     shipping: number
     email: string
     isPaid: boolean
+    paymentStatus: $Enums.PaymentStatus
+    fulfillmentStatus: $Enums.FulfillmentStatus
+    trackingNumber: string | null
+    processingStartedAt: Date | null
+    shippedAt: Date | null
+    deliveredAt: Date | null
     paymentId: string | null
     paymentMethod: string | null
     createdAt: Date
@@ -1178,6 +1376,12 @@ export interface OrderFieldRefs {
   readonly shipping: Prisma.FieldRef<"Order", 'Int'>
   readonly email: Prisma.FieldRef<"Order", 'String'>
   readonly isPaid: Prisma.FieldRef<"Order", 'Boolean'>
+  readonly paymentStatus: Prisma.FieldRef<"Order", 'PaymentStatus'>
+  readonly fulfillmentStatus: Prisma.FieldRef<"Order", 'FulfillmentStatus'>
+  readonly trackingNumber: Prisma.FieldRef<"Order", 'String'>
+  readonly processingStartedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly shippedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly deliveredAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly paymentId: Prisma.FieldRef<"Order", 'String'>
   readonly paymentMethod: Prisma.FieldRef<"Order", 'String'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
