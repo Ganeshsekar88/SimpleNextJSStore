@@ -77,6 +77,12 @@ export const POST = async (req: NextRequest) => {
         ...(taxRateId ? { tax_rates: [taxRateId] } : {}),
       }));
 
+    // Test webhook reconciliation without the browser confirmation route.
+    const returnUrl =
+      process.env.STRIPE_WEBHOOK_ONLY_TEST === 'true'
+        ? `${origin}/orders`
+        : `${origin}/api/confirm?session_id={CHECKOUT_SESSION_ID}`;
+
     const session = await stripe.checkout.sessions.create({
       ui_mode: 'embedded_page',
       metadata: { orderId, cartId },
@@ -98,7 +104,7 @@ export const POST = async (req: NextRequest) => {
           }
         : {}),
       mode: 'payment',
-      return_url: `${origin}/api/confirm?session_id={CHECKOUT_SESSION_ID}`, 
+      return_url: returnUrl,
     });
 
     // console.log("=========================================================================");
