@@ -2,8 +2,6 @@ import Stripe from 'stripe';
 import { type NextRequest } from 'next/server';
 import { reconcilePaidCheckoutSession } from '@/lib/stripe-payment';
 
-export const runtime = 'nodejs';
-
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
 
 const handledCheckoutEvents = new Set([
