@@ -52,14 +52,14 @@ async function SingleProductContent({
 
             <div className="mt-6 grid gap-y-8 lg:grid-cols-2 lg:gap-x-16">
 
-                <div className="relative h-full">
+                <div className="relative aspect-square w-full overflow-hidden rounded-md">
                     <Image
                         src={image}
                         alt={name}
                         fill
-                        sizes="(max-width:768px) 100vw,(max-width:1200px) 50vw,33vw"
+                        sizes="(max-width:1023px) 100vw,50vw"
                         priority
-                        className="w-full rounded-md object-cover"
+                        className="rounded-md object-contain p-2"
                     />
                 </div>
 
