@@ -25,7 +25,7 @@ function ImageInputContainer(props: ImageInputContainerProps) {
         src={image}
         width={200}
         height={200}
-        className='aspect-square h-auto w-full max-w-[200px] rounded-xl border bg-muted object-contain p-2 shadow-sm'
+        className='aspect-square h-auto w-full max-w-[200px] rounded-xl border bg-white object-contain p-2 shadow-sm'
         alt={name}
       />
 

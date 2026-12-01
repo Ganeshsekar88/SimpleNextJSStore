@@ -35,7 +35,7 @@ const getAuthUser = async () => {
 };
 
 
-import { unstable_cache, revalidateTag } from 'next/cache';
+import { unstable_cache, updateTag } from 'next/cache';
 
 
 export const fetchFeaturedProducts = unstable_cache(
@@ -179,7 +179,9 @@ export const createProductAction = async (
       },
     });
 
-    revalidateTag('featured-products', 'max');
+    if (validatedFields.featured) {
+      updateTag('featured-products');
+    }
     return { message: 'product created' };
 
 
@@ -252,6 +254,7 @@ export const deleteProductAction = async (prevState: { productId: string }) => {
       },
     });
 
+    updateTag('featured-products');
     await deleteImage(product.image);
     revalidatePath('/admin/products');
     return { message: 'product removed' };
@@ -291,7 +294,7 @@ export const updateProductAction = async (
       },
     });
 
-    revalidateTag('featured-products', 'max');
+    updateTag('featured-products');
     revalidatePath(`/admin/products/${productId}/edit`);
     return { message: 'Product updated successfully' };
   } catch (error) {
@@ -321,6 +324,7 @@ export const updateProductImageAction = async (
         image: fullPath,
       },
     });
+    updateTag('featured-products');
     revalidatePath(`/admin/products/${productId}/edit`);
     return { message: 'Product Image updated successfully' };
   } catch (error) {
