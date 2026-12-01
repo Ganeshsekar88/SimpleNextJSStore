@@ -886,27 +886,102 @@ export const createOrderAction = async (prevState: any, formData: FormData) => {
     });
     cartId = cart.id;
 
-    const order = await db.order.create({
-      data: {
-        clerkId: user.id,
-        products: cart.numItemsInCart,
-        orderTotal: cart.orderTotal,
-        tax: cart.tax,
-        shipping: cart.shipping,
-        email: user.emailAddresses[0].emailAddress,
-        isPaid: false,
-        paymentStatus: 'PENDING',
-        fulfillmentStatus: 'UNFULFILLED',
-        orderItems: {
-          create: cart.cartItems.map((item) => ({
-            productName: item.product.name,
-            quantity: item.amount,
-            unitPrice: item.product.price,
-          })),
-        },
+    const orderData = {
+      clerkId: user.id,
+      products: cart.numItemsInCart,
+      orderTotal: cart.orderTotal,
+      tax: cart.tax,
+      shipping: cart.shipping,
+      email: user.emailAddresses[0].emailAddress,
+      isPaid: false,
+      paymentStatus: 'PENDING' as const,
+      fulfillmentStatus: 'UNFULFILLED' as const,
+    };
+    const orderItems = cart.cartItems.map((item) => ({
+      productName: item.product.name,
+      quantity: item.amount,
+      unitPrice: item.product.price,
+    }));
+    const reusableOrderWhere = {
+      cartId: cart.id,
+      isPaid: false,
+      paymentStatus: { in: ['PENDING' as const, 'FAILED' as const] },
+    };
+    const refreshOrderData = {
+      ...orderData,
+      paymentId: null,
+      paymentMethod: null,
+      trackingNumber: null,
+      processingStartedAt: null,
+      shippedAt: null,
+      deliveredAt: null,
+      orderItems: {
+        deleteMany: {},
+        create: orderItems,
       },
+    };
+
+    // Older pending orders predate the cart link. The cart is created before
+    // its first order, so only adopt an unlinked order created during this
+    // cart's lifetime. A newer cart (after a paid order) gets a fresh order.
+    const alreadyLinkedOrder = await db.order.findUnique({
+      where: { cartId: cart.id },
+      select: { id: true },
     });
-    orderId = order.id;
+    if (!alreadyLinkedOrder) {
+      const legacyPendingOrder = await db.order.findFirst({
+        where: {
+          clerkId: user.id,
+          cartId: null,
+          isPaid: false,
+          paymentStatus: { in: ['PENDING', 'FAILED'] },
+          createdAt: { gte: cart.createdAt },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true },
+      });
+
+      if (legacyPendingOrder) {
+        const claimedOrder = await db.order.updateMany({
+          where: {
+            id: legacyPendingOrder.id,
+            cartId: null,
+            isPaid: false,
+            paymentStatus: { in: ['PENDING', 'FAILED'] },
+          },
+          data: { cartId: cart.id },
+        });
+
+        if (claimedOrder.count > 0) {
+          const updatedOrder = await db.order.update({
+            where: {
+              id: legacyPendingOrder.id,
+              cartId: cart.id,
+              isPaid: false,
+              paymentStatus: { in: ['PENDING', 'FAILED'] },
+            },
+            data: refreshOrderData,
+          });
+          orderId = updatedOrder.id;
+        }
+      }
+    }
+
+    // The cart ID remains stable while the customer leaves checkout unpaid.
+    // Upserting by that ID reuses the original order and refreshes its snapshot
+    // to match any cart edits made before the next checkout attempt.
+    if (!orderId) {
+      const order = await db.order.upsert({
+        where: reusableOrderWhere,
+        create: {
+          ...orderData,
+          cartId: cart.id,
+          orderItems: { create: orderItems },
+        },
+        update: refreshOrderData,
+      });
+      orderId = order.id;
+    }
   } catch (error) {
     return renderError(error);
   }

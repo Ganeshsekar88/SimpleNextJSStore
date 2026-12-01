@@ -149,6 +149,7 @@ export type CartItemScalarFieldEnum = (typeof CartItemScalarFieldEnum)[keyof typ
 export const OrderScalarFieldEnum = {
   id: 'id',
   clerkId: 'clerkId',
+  cartId: 'cartId',
   products: 'products',
   orderTotal: 'orderTotal',
   tax: 'tax',

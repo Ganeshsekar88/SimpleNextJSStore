@@ -88,6 +88,8 @@ model CartItem {
 model Order {
   id                String             @id @default(uuid())
   clerkId           String
+  // A cart has one active checkout order; the cart is removed after payment.
+  cartId             String?            @unique
   products          Int                @default(0)
   orderTotal        Int                @default(0)
   tax               Int                @default(0)

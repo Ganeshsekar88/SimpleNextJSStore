@@ -43,6 +43,7 @@ export type OrderSumAggregateOutputType = {
 export type OrderMinAggregateOutputType = {
   id: string | null
   clerkId: string | null
+  cartId: string | null
   products: number | null
   orderTotal: number | null
   tax: number | null
@@ -64,6 +65,7 @@ export type OrderMinAggregateOutputType = {
 export type OrderMaxAggregateOutputType = {
   id: string | null
   clerkId: string | null
+  cartId: string | null
   products: number | null
   orderTotal: number | null
   tax: number | null
@@ -85,6 +87,7 @@ export type OrderMaxAggregateOutputType = {
 export type OrderCountAggregateOutputType = {
   id: number
   clerkId: number
+  cartId: number
   products: number
   orderTotal: number
   tax: number
@@ -122,6 +125,7 @@ export type OrderSumAggregateInputType = {
 export type OrderMinAggregateInputType = {
   id?: true
   clerkId?: true
+  cartId?: true
   products?: true
   orderTotal?: true
   tax?: true
@@ -143,6 +147,7 @@ export type OrderMinAggregateInputType = {
 export type OrderMaxAggregateInputType = {
   id?: true
   clerkId?: true
+  cartId?: true
   products?: true
   orderTotal?: true
   tax?: true
@@ -164,6 +169,7 @@ export type OrderMaxAggregateInputType = {
 export type OrderCountAggregateInputType = {
   id?: true
   clerkId?: true
+  cartId?: true
   products?: true
   orderTotal?: true
   tax?: true
@@ -272,6 +278,7 @@ export type OrderGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type OrderGroupByOutputType = {
   id: string
   clerkId: string
+  cartId: string | null
   products: number
   orderTotal: number
   tax: number
@@ -316,6 +323,7 @@ export type OrderWhereInput = {
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   id?: Prisma.StringFilter<"Order"> | string
   clerkId?: Prisma.StringFilter<"Order"> | string
+  cartId?: Prisma.StringNullableFilter<"Order"> | string | null
   products?: Prisma.IntFilter<"Order"> | number
   orderTotal?: Prisma.IntFilter<"Order"> | number
   tax?: Prisma.IntFilter<"Order"> | number
@@ -338,6 +346,7 @@ export type OrderWhereInput = {
 export type OrderOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   clerkId?: Prisma.SortOrder
+  cartId?: Prisma.SortOrderInput | Prisma.SortOrder
   products?: Prisma.SortOrder
   orderTotal?: Prisma.SortOrder
   tax?: Prisma.SortOrder
@@ -359,6 +368,7 @@ export type OrderOrderByWithRelationInput = {
 
 export type OrderWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  cartId?: string
   AND?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
   OR?: Prisma.OrderWhereInput[]
   NOT?: Prisma.OrderWhereInput | Prisma.OrderWhereInput[]
@@ -380,11 +390,12 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   orderItems?: Prisma.OrderItemListRelationFilter
-}, "id">
+}, "id" | "cartId">
 
 export type OrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   clerkId?: Prisma.SortOrder
+  cartId?: Prisma.SortOrderInput | Prisma.SortOrder
   products?: Prisma.SortOrder
   orderTotal?: Prisma.SortOrder
   tax?: Prisma.SortOrder
@@ -414,6 +425,7 @@ export type OrderScalarWhereWithAggregatesInput = {
   NOT?: Prisma.OrderScalarWhereWithAggregatesInput | Prisma.OrderScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Order"> | string
   clerkId?: Prisma.StringWithAggregatesFilter<"Order"> | string
+  cartId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   products?: Prisma.IntWithAggregatesFilter<"Order"> | number
   orderTotal?: Prisma.IntWithAggregatesFilter<"Order"> | number
   tax?: Prisma.IntWithAggregatesFilter<"Order"> | number
@@ -435,6 +447,7 @@ export type OrderScalarWhereWithAggregatesInput = {
 export type OrderCreateInput = {
   id?: string
   clerkId: string
+  cartId?: string | null
   products?: number
   orderTotal?: number
   tax?: number
@@ -457,6 +470,7 @@ export type OrderCreateInput = {
 export type OrderUncheckedCreateInput = {
   id?: string
   clerkId: string
+  cartId?: string | null
   products?: number
   orderTotal?: number
   tax?: number
@@ -479,6 +493,7 @@ export type OrderUncheckedCreateInput = {
 export type OrderUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.IntFieldUpdateOperationsInput | number
   orderTotal?: Prisma.IntFieldUpdateOperationsInput | number
   tax?: Prisma.IntFieldUpdateOperationsInput | number
@@ -501,6 +516,7 @@ export type OrderUpdateInput = {
 export type OrderUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.IntFieldUpdateOperationsInput | number
   orderTotal?: Prisma.IntFieldUpdateOperationsInput | number
   tax?: Prisma.IntFieldUpdateOperationsInput | number
@@ -523,6 +539,7 @@ export type OrderUncheckedUpdateInput = {
 export type OrderCreateManyInput = {
   id?: string
   clerkId: string
+  cartId?: string | null
   products?: number
   orderTotal?: number
   tax?: number
@@ -544,6 +561,7 @@ export type OrderCreateManyInput = {
 export type OrderUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.IntFieldUpdateOperationsInput | number
   orderTotal?: Prisma.IntFieldUpdateOperationsInput | number
   tax?: Prisma.IntFieldUpdateOperationsInput | number
@@ -565,6 +583,7 @@ export type OrderUpdateManyMutationInput = {
 export type OrderUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.IntFieldUpdateOperationsInput | number
   orderTotal?: Prisma.IntFieldUpdateOperationsInput | number
   tax?: Prisma.IntFieldUpdateOperationsInput | number
@@ -586,6 +605,7 @@ export type OrderUncheckedUpdateManyInput = {
 export type OrderCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clerkId?: Prisma.SortOrder
+  cartId?: Prisma.SortOrder
   products?: Prisma.SortOrder
   orderTotal?: Prisma.SortOrder
   tax?: Prisma.SortOrder
@@ -614,6 +634,7 @@ export type OrderAvgOrderByAggregateInput = {
 export type OrderMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clerkId?: Prisma.SortOrder
+  cartId?: Prisma.SortOrder
   products?: Prisma.SortOrder
   orderTotal?: Prisma.SortOrder
   tax?: Prisma.SortOrder
@@ -635,6 +656,7 @@ export type OrderMaxOrderByAggregateInput = {
 export type OrderMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clerkId?: Prisma.SortOrder
+  cartId?: Prisma.SortOrder
   products?: Prisma.SortOrder
   orderTotal?: Prisma.SortOrder
   tax?: Prisma.SortOrder
@@ -665,16 +687,16 @@ export type OrderScalarRelationFilter = {
   isNot?: Prisma.OrderWhereInput
 }
 
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
 export type EnumPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PaymentStatus
 }
 
 export type EnumFulfillmentStatusFieldUpdateOperationsInput = {
   set?: $Enums.FulfillmentStatus
-}
-
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
 }
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -698,6 +720,7 @@ export type OrderUpdateOneRequiredWithoutOrderItemsNestedInput = {
 export type OrderCreateWithoutOrderItemsInput = {
   id?: string
   clerkId: string
+  cartId?: string | null
   products?: number
   orderTotal?: number
   tax?: number
@@ -719,6 +742,7 @@ export type OrderCreateWithoutOrderItemsInput = {
 export type OrderUncheckedCreateWithoutOrderItemsInput = {
   id?: string
   clerkId: string
+  cartId?: string | null
   products?: number
   orderTotal?: number
   tax?: number
@@ -756,6 +780,7 @@ export type OrderUpdateToOneWithWhereWithoutOrderItemsInput = {
 export type OrderUpdateWithoutOrderItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.IntFieldUpdateOperationsInput | number
   orderTotal?: Prisma.IntFieldUpdateOperationsInput | number
   tax?: Prisma.IntFieldUpdateOperationsInput | number
@@ -777,6 +802,7 @@ export type OrderUpdateWithoutOrderItemsInput = {
 export type OrderUncheckedUpdateWithoutOrderItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clerkId?: Prisma.StringFieldUpdateOperationsInput | string
+  cartId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   products?: Prisma.IntFieldUpdateOperationsInput | number
   orderTotal?: Prisma.IntFieldUpdateOperationsInput | number
   tax?: Prisma.IntFieldUpdateOperationsInput | number
@@ -829,6 +855,7 @@ export type OrderCountOutputTypeCountOrderItemsArgs<ExtArgs extends runtime.Type
 export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   clerkId?: boolean
+  cartId?: boolean
   products?: boolean
   orderTotal?: boolean
   tax?: boolean
@@ -852,6 +879,7 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   clerkId?: boolean
+  cartId?: boolean
   products?: boolean
   orderTotal?: boolean
   tax?: boolean
@@ -873,6 +901,7 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   clerkId?: boolean
+  cartId?: boolean
   products?: boolean
   orderTotal?: boolean
   tax?: boolean
@@ -894,6 +923,7 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type OrderSelectScalar = {
   id?: boolean
   clerkId?: boolean
+  cartId?: boolean
   products?: boolean
   orderTotal?: boolean
   tax?: boolean
@@ -912,7 +942,7 @@ export type OrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "products" | "orderTotal" | "tax" | "shipping" | "email" | "isPaid" | "paymentStatus" | "fulfillmentStatus" | "trackingNumber" | "processingStartedAt" | "shippedAt" | "deliveredAt" | "paymentId" | "paymentMethod" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clerkId" | "cartId" | "products" | "orderTotal" | "tax" | "shipping" | "email" | "isPaid" | "paymentStatus" | "fulfillmentStatus" | "trackingNumber" | "processingStartedAt" | "shippedAt" | "deliveredAt" | "paymentId" | "paymentMethod" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   orderItems?: boolean | Prisma.Order$orderItemsArgs<ExtArgs>
   _count?: boolean | Prisma.OrderCountOutputTypeDefaultArgs<ExtArgs>
@@ -928,6 +958,7 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     clerkId: string
+    cartId: string | null
     products: number
     orderTotal: number
     tax: number
@@ -1370,6 +1401,7 @@ export interface Prisma__OrderClient<T, Null = never, ExtArgs extends runtime.Ty
 export interface OrderFieldRefs {
   readonly id: Prisma.FieldRef<"Order", 'String'>
   readonly clerkId: Prisma.FieldRef<"Order", 'String'>
+  readonly cartId: Prisma.FieldRef<"Order", 'String'>
   readonly products: Prisma.FieldRef<"Order", 'Int'>
   readonly orderTotal: Prisma.FieldRef<"Order", 'Int'>
   readonly tax: Prisma.FieldRef<"Order", 'Int'>
